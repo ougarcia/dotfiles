@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "superlogical": {
+      "url": "https://www.superlogical.com/rex/community-mcp",
+      "description": "Search Rex documentation, changelogs, and Beta Discord discussions, including the Superlogical team's commentary."
+    }
+  }
+}

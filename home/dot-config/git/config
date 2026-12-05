@@ -57,7 +57,7 @@
 [rebase]
     autosquash = true
 [include]
-  path = .gitconfig-overrides
+  path = ~/.gitconfig.local
 [includeIf "gitdir:~/work/"]
   path = .gitconfig-work
 [init]

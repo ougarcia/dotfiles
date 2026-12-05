@@ -5,7 +5,7 @@ init: bundle stow ssh
 	@echo "✅ Environment setup complete"
 
 stow: | /opt/homebrew/bin/stow
-	stow --dotfiles home
+	stow --dotfiles --no-folding --target="$(HOME)" home
 
 bundle: | /opt/homebrew/bin/brew
 	brew bundle install

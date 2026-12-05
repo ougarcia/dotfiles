@@ -105,6 +105,7 @@ alias ls='ls --color'
 alias m='make'
 alias p='pnpm'
 alias v='nvim'
+
 alias gcam='git commit --all --message'
 alias gcan!='git commit --all --amend --no-edit'
 
@@ -112,10 +113,10 @@ alias gcan!='git commit --all --amend --no-edit'
 [[ -f ~/.local/bin/.zshrc ]] && source ~/.local/bin/.zshrc
 
 # pnpm
-export PNPM_HOME="/Users/oz/Library/pnpm"
+export PNPM_HOME='/Users/oz/Library/pnpm'
 case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
+  *":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
 esac
 # pnpm end
 
@@ -123,6 +124,8 @@ export XDG_CONFIG_HOME="$HOME/.config"
 export PATH="/opt/homebrew/opt/postgresql@16/bin:$PATH"
 
 export PATH="$PATH:$HOME/go/bin"
+
+export PATH="$PATH:$HOME/.cargo/bin"
 
 if command -v wt >/dev/null 2>&1;
   then eval "$(command wt config shell init zsh)"

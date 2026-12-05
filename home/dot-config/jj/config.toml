@@ -1,0 +1,20 @@
+#:schema https://docs.jj-vcs.dev/latest/config-schema.json
+
+[user]
+name = "Oscar Garcia"
+email = "mail@ogarcia.io"
+
+[remotes.origin]
+auto-track-bookmarks = "oz/*"
+
+[ui]
+diff-formatter = ["difft", "--color=always", "$left", "$right"]
+default-command = "log"
+
+[revset-aliases]
+'stale_squashed()' = "mutable() & ~(::@ | ::trunk() | ::bookmarks())"
+
+[aliases]
+cleanup-preview = ["log", "-r", "stale_squashed()"]
+cleanup-squashed = ["abandon", "stale_squashed()"]
+ctx = ["diff", "--git", "--from", "main", "--to", "@"]
