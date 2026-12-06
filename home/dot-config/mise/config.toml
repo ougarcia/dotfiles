@@ -5,6 +5,7 @@ uv = "0.11.14"
 ruff = "0.17.6"
 go = "1.25.5"
 rust = "1.94.0"
+"npm:@earendil-works/pi-coding-agent" = "1.3.0"
 
 [env]
 PNPM_HOME = { default = "{{ os(macos=env.HOME ~ '/Library/pnpm', linux=xdg_data_home ~ '/pnpm') }}" }
@@ -44,6 +45,7 @@ relative_symlinks = true
 "brew-cask:monodraw" = { os = "macos" }
 "brew-cask:obsidian" = { os = "macos" }
 "brew-cask:orbstack" = { os = "macos" }
+"brew-cask:rex-app" = { os = "macos" }
 "brew-cask:slack" = { os = "macos" }
 "brew-cask:font-jetbrains-mono" = { os = "macos" }
 "brew-cask:font-symbols-only-nerd-font" = { os = "macos" }
@@ -66,9 +68,16 @@ zprofile = "shims"
 login_shell = "{{ system_brew_prefix }}/bin/zsh"
 
 [tasks.bootstrap]
-description = "Show the remaining manual setup steps"
+description = "Finish agent setup and show the remaining manual steps"
 dir = "{{env.HOME}}/dotfiles"
-run = "bash scripts/next-steps"
+run = [
+  '''
+  if [ "$(uname -s)" = Linux ] && ! command -v rex >/dev/null 2>&1; then
+    installer="$(curl -fsSL https://pkgs.superlogical.com/rex/install.sh)" && sh -c "$installer"
+  fi
+  ''',
+  "bash scripts/next-steps",
+]
 
 [tasks.test]
 description = "Run isolated smoke tests"

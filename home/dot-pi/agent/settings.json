@@ -1,0 +1,13 @@
+{
+  "theme": "dark",
+  "defaultProvider": "openai",
+  "defaultModel": "gpt-6.1-sol",
+  "defaultThinkingLevel": "high",
+  "packages": [
+    "npm:@plannotator/pi-extension@0.28.23",
+    "npm:pi-web-access@0.48.0"
+  ],
+  "enabledModels": [
+    "openai/gpt-6.1-sol"
+  ]
+}

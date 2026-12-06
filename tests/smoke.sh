@@ -54,9 +54,18 @@ mise bootstrap --only dotfiles,mise-shell-activate --yes
 mise dot status --missing
 test -L "$HOME/.zshrc"
 test -L "$HOME/.zshenv"
+test -L "$HOME/.p10k.zsh"
 test -L "$HOME/.config/mise"
 test -f "$HOME/.config/mise/config.toml"
 test -L "$HOME/.config/nvim/init.lua"
+test -L "$HOME/.config/rex/init.lua"
+test -L "$HOME/.pi/agent/settings.json"
+test -L "$HOME/.pi/agent/mcp.json"
+test -L "$HOME/.pi/agent/extensions/subagent/index.ts"
+test -L "$HOME/.agents/skills/rex/SKILL.md"
+test -x "$HOME/.local/bin/subagent"
+test ! -e "$HOME/.pi/agent/auth.json"
+test ! -e "$HOME/.pi/agent/mcp-auth.json"
 git -C "$repo" diff --exit-code
 if git config --file "$repo/home/dot-config/git/config" --get alias.wt; then
     echo 'The removed git wt alias is still present.' >&2
@@ -67,6 +76,10 @@ mkdir -p "$root/outside" "$root/project" "$root/nvmrc" "$root/pnpm"
 cd "$root/outside"
 mise install
 mise install
+mise exec -- pi --version
+mise exec -- node --test "$repo/tests/agents.test.mjs" \
+    "$repo/home/dot-pi/agent/extensions/pi-jujutsu-nearest-bookmark/jj-context.test.ts" \
+    "$repo"/home/dot-pi/agent/extensions/subagent/test/*.test.ts
 EXPECTED_NODE="$(mise exec -- node --version)"
 EXPECTED_PNPM="$(mise exec -- pnpm --version)"
 EXPECTED_GO="$(mise exec -- go version)"

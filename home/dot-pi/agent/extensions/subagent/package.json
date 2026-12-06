@@ -1,0 +1,20 @@
+{
+  "name": "@earendil-works/pi-subagent",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "test:live": "node --test test/*.live.ts"
+  },
+  "keywords": ["pi-package"],
+  "type": "module",
+  "bin": {
+    "subagent": "./subagent.ts"
+  },
+  "pi": {
+    "extensions": ["./index.ts"]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  }
+}

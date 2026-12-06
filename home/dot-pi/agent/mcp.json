@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "linear": {
+      "url": "https://mcp.linear.app/mcp"
+    },
+    "logfire": {
+      "url": "https://logfire-us.pydantic.dev/mcp"
+    },
+    "figma-desktop": {
+      "url": "http://127.0.0.1:3845/mcp"
+    },
+    "browse": {
+      "command": "~/.local/bin/browse",
+      "args": [
+        "mcp"
+      ],
+      "description": "Use the user’s real browser through Browse: open tabs, read pages, click, type, and take screenshots."
+    }
+  }
+}
