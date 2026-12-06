@@ -9,7 +9,7 @@ return {
       function()
         require('conform').format({ async = true, lsp_format = 'fallback' })
       end,
-      mode = '',
+      mode = { 'n', 'v' },
       desc = '[F]ormat buffer',
     },
   },
@@ -32,13 +32,17 @@ return {
     formatters_by_ft = {
       lua = { 'stylua' },
 
-      css = { 'prettierd', 'prettier', stop_after_first = true },
-      javascript = { 'prettierd', 'prettier', stop_after_first = true },
-      json = { 'prettierd', 'prettier', stop_after_first = true },
-      markdown = { 'prettierd', 'prettier', stop_after_first = true },
-      typescript = { 'prettierd', 'prettier', stop_after_first = true },
-      typescriptreact = { 'prettierd', 'prettier', stop_after_first = true },
-      yaml = { 'prettierd', 'prettier', stop_after_first = true },
+      -- Conform prefers project-local Prettier, then Mason's fallback.
+      css = { 'prettier' },
+      html = { 'prettier' },
+      javascript = { 'prettier' },
+      javascriptreact = { 'prettier' },
+      json = { 'prettier' },
+      jsonc = { 'prettier' },
+      markdown = { 'prettier' },
+      typescript = { 'prettier' },
+      typescriptreact = { 'prettier' },
+      yaml = { 'prettier' },
 
       python = { 'ruff_format' },
     },

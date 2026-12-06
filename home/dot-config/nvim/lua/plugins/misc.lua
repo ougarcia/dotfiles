@@ -2,8 +2,7 @@ return {
   'nvim-tree/nvim-web-devicons',
   -- Detect tabstop and shiftwidth automatically
   'tpope/vim-sleuth',
-  -- "gc" to comment visual regions/lines
-  { 'numToStr/Comment.nvim', opts = {} },
+  -- Comment with Neovim's built-in gc/gcc mappings.
   -- git  signs in gutter, also utilities for managing changes
   { 'lewis6991/gitsigns.nvim', opts = {} },
   {

@@ -1,6 +1,6 @@
 -- Collection of various small independent plugins/modules
 return {
-  'echasnovski/mini.nvim',
+  'nvim-mini/mini.nvim',
   config = function()
     -- Better Around/Inside textobjects
     --
@@ -16,5 +16,12 @@ return {
     -- - sd'   - [S]urround [D]elete [']quotes
     -- - sr)'  - [S]urround [R]eplace [)] [']
     require('mini.surround').setup()
+
+    local files = require('mini.files')
+    files.setup()
+    vim.keymap.set('n', '-', function()
+      files.open(vim.api.nvim_buf_get_name(0))
+      files.reveal_cwd()
+    end, { desc = 'Open parent directory' })
   end,
 }

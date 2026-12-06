@@ -45,8 +45,9 @@ return {
         ['<C-n>'] = cmp.mapping(function()
           if cmp.visible() then
             cmp.select_next_item()
+          else
+            cmp.complete()
           end
-          cmp.complete({})
         end, { 'i', 's' }),
         -- Select the [p]revious item
         ['<C-p>'] = cmp.mapping.select_prev_item(),
@@ -77,14 +78,18 @@ return {
         --
         -- <c-l> will move you to the right of each of the expansion locations.
         -- <c-h> is similar, except moving you backwards.
-        ['<C-l>'] = cmp.mapping(function()
+        ['<C-l>'] = cmp.mapping(function(fallback)
           if luasnip.expand_or_locally_jumpable() then
             luasnip.expand_or_jump()
+          else
+            fallback()
           end
         end, { 'i', 's' }),
-        ['<C-h>'] = cmp.mapping(function()
+        ['<C-h>'] = cmp.mapping(function(fallback)
           if luasnip.locally_jumpable(-1) then
             luasnip.jump(-1)
+          else
+            fallback()
           end
         end, { 'i', 's' }),
       }),

@@ -3,23 +3,26 @@ return {
   'neovim/nvim-lspconfig',
   dependencies = {
     -- Automatically install LSPs and related tools to stdpath for neovim
-    'williamboman/mason.nvim',
-    'williamboman/mason-lspconfig.nvim',
+    'mason-org/mason.nvim',
+    'mason-org/mason-lspconfig.nvim',
     'WhoIsSethDaniel/mason-tool-installer.nvim',
 
     -- Useful status updates for LSP.
     { 'j-hui/fidget.nvim', opts = {} },
   },
   config = function()
+    local highlight_group =
+      vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = true })
+
     vim.api.nvim_create_autocmd('LspAttach', {
       group = vim.api.nvim_create_augroup(
         'kickstart-lsp-attach',
         { clear = true }
       ),
       callback = function(event)
-        local map = function(keys, func, desc)
+        local map = function(keys, func, desc, mode)
           vim.keymap.set(
-            'n',
+            mode or 'n',
             keys,
             func,
             { buffer = event.buf, desc = 'LSP: ' .. desc }
@@ -80,7 +83,12 @@ return {
 
         -- Execute a code action, usually your cursor needs to be on top of an
         -- error or a suggestion from your LSP for this to activate.
-        map('<leader>ca', vim.lsp.buf.code_action, '[C]ode [A]ction')
+        map(
+          '<leader>ca',
+          vim.lsp.buf.code_action,
+          '[C]ode [A]ction',
+          { 'n', 'x' }
+        )
 
         -- Opens a popup that displays documentation about the word under your
         -- cursor See `:help K` for why this keymap
@@ -92,16 +100,56 @@ return {
 
         -- Highlight references of word under cursor
         local client = vim.lsp.get_client_by_id(event.data.client_id)
-        if client and client.server_capabilities.documentHighlightProvider then
+        if
+          client
+          and client:supports_method(
+            'textDocument/documentHighlight',
+            event.buf
+          )
+        then
+          -- One set per buffer, even after restarts or multiple attachments.
+          vim.api.nvim_clear_autocmds({
+            group = highlight_group,
+            buffer = event.buf,
+          })
           vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
+            group = highlight_group,
             buffer = event.buf,
             callback = vim.lsp.buf.document_highlight,
           })
 
           vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
+            group = highlight_group,
             buffer = event.buf,
             callback = vim.lsp.buf.clear_references,
           })
+        end
+      end,
+    })
+
+    vim.api.nvim_create_autocmd('LspDetach', {
+      group = vim.api.nvim_create_augroup(
+        'kickstart-lsp-detach',
+        { clear = true }
+      ),
+      callback = function(event)
+        for _, client in ipairs(vim.lsp.get_clients({ bufnr = event.buf })) do
+          if
+            client.id ~= event.data.client_id
+            and client:supports_method(
+              'textDocument/documentHighlight',
+              event.buf
+            )
+          then
+            return
+          end
+        end
+        vim.api.nvim_clear_autocmds({
+          group = highlight_group,
+          buffer = event.buf,
+        })
+        if vim.api.nvim_buf_is_valid(event.buf) then
+          vim.api.nvim_buf_call(event.buf, vim.lsp.buf.clear_references)
         end
       end,
     })
@@ -140,6 +188,7 @@ return {
       lua_ls = {
         settings = {
           Lua = {
+            format = { enable = false }, -- Conform owns formatting.
             runtime = { version = 'LuaJIT' },
             workspace = {
               checkThirdParty = false,
@@ -173,7 +222,8 @@ return {
     -- for you, so that they are available from within Neovim.
     local ensure_installed = vim.tbl_keys(servers or {})
     vim.list_extend(ensure_installed, {
-      'stylua', -- Used to format lua code
+      'stylua', -- Lua formatting through Conform, not an LSP.
+      'prettier', -- Project-local versions take precedence in Conform.
     })
     require('mason-tool-installer').setup({
       ensure_installed = ensure_installed,
@@ -190,6 +240,8 @@ return {
       vim.lsp.config(name, server)
     end
 
-    require('mason-lspconfig').setup({})
+    require('mason-lspconfig').setup({
+      automatic_enable = vim.tbl_keys(servers),
+    })
   end,
 }
