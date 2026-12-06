@@ -1,0 +1,5 @@
+export XDG_CONFIG_HOME="$HOME/.config"
+
+# mise is installed independently of Homebrew.
+typeset -U path PATH
+path=("$HOME/.local/bin" $path)

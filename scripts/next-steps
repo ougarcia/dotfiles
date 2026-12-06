@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+printf '\nEnvironment setup complete.\n\n'
+echo 'Next steps:'
+echo '  - Start a new login session to use Zsh and the installed toolchains.'
+echo '  - Run mise doctor in the new shell.'
+echo '  - Sign in to GitHub (gh auth login) when ready.'
+echo '  - Optional: mise run ssh creates an unencrypted key or reuses your existing key.'
+echo '    Register its public key before switching a Git remote to SSH.'
+if [[ "$(uname -s)" = Darwin ]]; then
+    echo '  - Sign in to 1Password and other apps.'
+    echo '  - Grant Karabiner and other apps their requested macOS permissions.'
+    echo '  - Existing Homebrew-owned casks still need brew upgrade --cask.'
+fi

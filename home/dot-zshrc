@@ -7,9 +7,16 @@ fi
 
 # Homebrew
 case "$OSTYPE" in
-  darwin*) eval "$(/opt/homebrew/bin/brew shellenv)" ;;
-  linux*) eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)" ;;
+  darwin*) export HOMEBREW_PREFIX=/opt/homebrew ;;
+  linux*) export HOMEBREW_PREFIX=/home/linuxbrew/.linuxbrew ;;
 esac
+if [[ -x "${HOMEBREW_PREFIX:-}/bin/brew" ]]; then
+  eval "$("$HOMEBREW_PREFIX/bin/brew" shellenv)"
+elif [[ -n "${HOMEBREW_PREFIX:-}" ]]; then
+  path=("$HOMEBREW_PREFIX/bin" "$HOMEBREW_PREFIX/sbin" $path)
+fi
+typeset -U path PATH
+path=("$HOME/.local/bin" $path)
 
 # Toolchains must be available before initializing integrations that use them.
 if command -v mise >/dev/null 2>&1; then

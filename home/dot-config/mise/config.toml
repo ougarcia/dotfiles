@@ -13,3 +13,64 @@ _.path = { path = "{{env.PNPM_HOME}}/bin", position = "append" }
 [settings]
 disable_backends = ["conda"]
 idiomatic_version_file_enable_tools = ["node", "pnpm", "go", "rust"]
+
+[settings.dotfiles]
+root = "~/dotfiles"
+relative_symlinks = true
+
+[bootstrap.packages]
+"brew:awscli" = "latest"
+"brew:bat" = "latest"
+"brew:coreutils" = "latest"
+"brew:difftastic" = "latest"
+"brew:fd" = "latest"
+"brew:fzf" = "latest"
+"brew:gh" = "latest"
+"brew:jj" = "latest"
+"brew:neovim" = "latest"
+"brew:openssh" = "latest"
+"brew:ripgrep" = "latest"
+"brew:tmux" = "latest"
+"brew:tree" = "latest"
+"brew:tree-sitter-cli" = "latest"
+"brew:xh" = "latest"
+"brew:zinit" = "latest"
+"brew:zsh" = "latest"
+
+"brew-cask:1password" = { os = "macos" }
+"brew-cask:flux" = { os = "macos" }
+"brew-cask:ghostty" = { os = "macos" }
+"brew-cask:karabiner-elements" = { os = "macos" }
+"brew-cask:monodraw" = { os = "macos" }
+"brew-cask:obsidian" = { os = "macos" }
+"brew-cask:orbstack" = { os = "macos" }
+"brew-cask:slack" = { os = "macos" }
+"brew-cask:font-jetbrains-mono" = { os = "macos" }
+"brew-cask:font-symbols-only-nerd-font" = { os = "macos" }
+
+[dotfile_groups.home]
+root = "home"
+target = "~"
+mode = "symlink-each"
+dot_prefix = true
+exclude = ["dot-config/mise"]
+
+# The config directory itself is linked by bootstrap --config-dir.
+[dotfiles]
+"~/.zprofile/local-bin" = { line = 'export PATH="$HOME/.local/bin:$PATH"', position = "prepend" }
+
+[bootstrap.mise_shell_activate]
+zprofile = "shims"
+
+[bootstrap.user]
+login_shell = "{{ system_brew_prefix }}/bin/zsh"
+
+[tasks.bootstrap]
+description = "Show the remaining manual setup steps"
+dir = "{{env.HOME}}/dotfiles"
+run = "bash scripts/next-steps"
+
+[tasks.test]
+description = "Run isolated smoke tests"
+dir = "{{env.HOME}}/dotfiles"
+run = "bash tests/smoke.sh"

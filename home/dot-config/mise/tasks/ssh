@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+#MISE description="Create or reuse an SSH key and print its public key"
+set -euo pipefail
+
+mkdir -p "$HOME/.ssh"
+chmod 700 "$HOME/.ssh"
+key="$HOME/.ssh/id_ed25519"
+if [[ ! -e "$key" ]]; then
+    ssh-keygen -t ed25519 -f "$key" -N ""
+fi
+if [[ ! -e "$key.pub" ]]; then
+    echo "Missing $key.pub; recover it with ssh-keygen -y -f \"$key\" > \"$key.pub\"." >&2
+    exit 1
+fi
+ssh-add "$key" ||
+    printf '%s\n' 'Could not add the key to an SSH agent. Start one and run mise run ssh again if needed.'
+printf '\nPublic key to register with GitHub:\n'
+cat "$key.pub"
+if command -v pbcopy >/dev/null 2>&1 && pbcopy < "$key.pub"; then
+    echo 'Copied to the clipboard.'
+elif [[ -n "${WAYLAND_DISPLAY:-}" ]] && command -v wl-copy >/dev/null 2>&1 && wl-copy < "$key.pub"; then
+    echo 'Copied to the clipboard.'
+elif [[ -n "${DISPLAY:-}" ]] && command -v xclip >/dev/null 2>&1 && xclip -selection clipboard < "$key.pub"; then
+    echo 'Copied to the clipboard.'
+else
+    echo 'No usable clipboard found; copy the public key printed above.'
+fi

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Convert only this repository's known Stow installation. Never adopt an
+# unrelated mise configuration or overwrite a different local override.
+config="$HOME/.config/mise"
+source="$HOME/dotfiles/home/dot-config/mise"
+if [[ ! -e "$config" && ! -L "$config" ]]; then
+    exit
+fi
+if [[ -L "$config" ]]; then
+    if [[ "$config" -ef "$source" ]]; then
+        exit
+    fi
+    echo "Refusing to replace $config: it links elsewhere. Move it aside after reviewing it." >&2
+    exit 1
+fi
+if [[ ! -d "$config" ]]; then
+    echo "Refusing to replace $config: expected a directory." >&2
+    exit 1
+fi
+if [[ -z "$(find "$config" -mindepth 1 -print -quit)" ]]; then
+    rmdir "$config"
+    exit
+fi
+if [[ ! -L "$config/config.toml" || ! "$config/config.toml" -ef "$source/config.toml" ]]; then
+    echo "Refusing to replace unrelated mise config at $config. Back it up and merge it manually first." >&2
+    exit 1
+fi
+
+local_files=()
+while IFS= read -r -d '' file; do
+    relative="${file#"$config/"}"
+    [[ "$relative" != config.toml ]] || continue
+    if [[ -L "$file" || "$relative" != *.local.toml ]]; then
+        echo "Review $file before migration; only regular *.local.toml overrides migrate automatically." >&2
+        exit 1
+    fi
+    destination="$source/$relative"
+    if [[ -e "$destination" || -L "$destination" ]]; then
+        if [[ -L "$destination" ]] || ! cmp -s "$file" "$destination"; then
+            echo "Conflicting local override at $destination; nothing has been moved." >&2
+            exit 1
+        fi
+    fi
+    local_files+=("$relative")
+done < <(find "$config" \( -type f -o -type l \) -print0)
+
+backup="$HOME/.local/state/dotfiles/backups/$(date -u +%Y%m%dT%H%M%SZ)-$$"
+mkdir -p -m 700 "$backup"
+mv "$config" "$backup/mise"
+printf 'Previous mise directory backed up to %s\n' "$backup/mise"
+for relative in "${local_files[@]-}"; do
+    [[ -n "$relative" ]] || continue
+    mkdir -p "$(dirname "$source/$relative")"
+    cp -p "$backup/mise/$relative" "$source/$relative"
+done
