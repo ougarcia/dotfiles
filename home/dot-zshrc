@@ -18,9 +18,9 @@ fi
 typeset -U path PATH
 path=("$HOME/.local/bin" $path)
 
-# Toolchains must be available before initializing integrations that use them.
-if command -v mise >/dev/null 2>&1; then
-  eval "$(mise activate zsh)"
+# OrbStack completions must be available before compinit runs.
+if [[ -d "$HOME/.orbstack/shell/completions/zsh" ]]; then
+  fpath+=("$HOME/.orbstack/shell/completions/zsh")
 fi
 
 # zinit
@@ -82,12 +82,6 @@ if command -v fzf >/dev/null 2>&1; then
   eval "$(fzf --zsh)"
 fi
 
-
-# Orbstack
-if [[ -f "$HOME/.orbstack/shell/init.zsh" ]]; then
-  source "$HOME/.orbstack/shell/init.zsh"
-fi
-
 # aws cli completions
 if command -v aws_completer &> /dev/null; then
   autoload -Uz bashcompinit && bashcompinit
@@ -112,6 +106,7 @@ alias gcan!='git commit --all --amend --no-edit'
 # Not version-controlled configs and aliases
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
 
-if command -v wt >/dev/null 2>&1;
-  then eval "$(command wt config shell init zsh)"
+# Activate last so plugins and machine-local PATH additions cannot shadow tools.
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
 fi

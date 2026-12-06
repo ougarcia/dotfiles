@@ -9,7 +9,7 @@ rust = "1.94.0"
 
 [env]
 PNPM_HOME = { default = "{{ os(macos=env.HOME ~ '/Library/pnpm', linux=xdg_data_home ~ '/pnpm') }}" }
-_.path = { path = "{{env.PNPM_HOME}}/bin", position = "append" }
+_.path = { path = ["{{env.PNPM_HOME}}/bin", "{{env.HOME}}/.orbstack/bin"], position = "append" }
 
 [settings]
 disable_backends = ["conda"]
@@ -19,7 +19,17 @@ idiomatic_version_file_enable_tools = ["node", "pnpm", "go", "rust"]
 root = "~/dotfiles"
 relative_symlinks = true
 
+[bootstrap.macos]
+command_line_tools = true
+
 [bootstrap.packages]
+"apt:build-essential" = "latest"
+"apt:procps" = "latest"
+"apt:curl" = "latest"
+"apt:file" = "latest"
+"apt:git" = "latest"
+"apt:ca-certificates" = "latest"
+
 "brew:awscli" = "latest"
 "brew:bat" = "latest"
 "brew:coreutils" = "latest"

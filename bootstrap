@@ -6,59 +6,17 @@ if [[ "$EUID" = 0 ]]; then
     exit 1
 fi
 
-# Keep the initial installer reproducible; update this after testing a new release.
-mise_version=v2026.12.4
 export XDG_CONFIG_HOME="$HOME/.config"
-
-case "$(uname -s)" in
-    Darwin)
-        if [[ "$(uname -m)" != arm64 ]]; then
-            echo 'Bootstrap supports Apple Silicon macOS and Ubuntu.' >&2
-            exit 1
-        fi
-        brew_bin=/opt/homebrew/bin/brew
-        ;;
-    Linux)
-        # shellcheck source=/dev/null
-        . /etc/os-release
-        if [[ "${ID:-}" != ubuntu ]]; then
-            echo 'Bootstrap supports Apple Silicon macOS and Ubuntu.' >&2
-            exit 1
-        fi
-        sudo apt-get update
-        sudo apt-get install -y build-essential procps curl file git ca-certificates
-        brew_bin=/home/linuxbrew/.linuxbrew/bin/brew
-        ;;
-    *)
-        echo 'Bootstrap supports Apple Silicon macOS and Ubuntu.' >&2
-        exit 1
-        ;;
-esac
-
-# Retain the brew CLI for troubleshooting and Homebrew-owned casks.
-# On macOS this also arranges installation of the Xcode Command Line Tools.
-if [[ ! -x "$brew_bin" ]]; then
-    installer="$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    /bin/bash -c "$installer"
-fi
-eval "$("$brew_bin" shellenv)"
-
-mise_bin="$HOME/.local/bin/mise"
-installer="$(curl -fsSL https://mise.run)"
-MISE_VERSION="$mise_version" MISE_INSTALL_PATH="$mise_bin" sh -c "$installer"
 export PATH="$HOME/.local/bin:$PATH"
+mise_bin="$HOME/.local/bin/mise"
 
-# Clone before migration so existing local overrides can be preserved in the
-# checkout. mise --from reuses it, and remains responsible for linking its config.
-dotfiles="$HOME/dotfiles"
-if [[ ! -e "$dotfiles/.git" ]]; then
-    git clone https://github.com/ougarcia/dotfiles.git "$dotfiles"
+if [[ ! -x "$mise_bin" ]]; then
+    installer="$(curl -fsSL https://mise.run)"
+    MISE_VERSION=v2026.12.4 MISE_INSTALL_PATH="$mise_bin" sh -c "$installer"
 fi
-bash "$dotfiles/scripts/prepare-mise-config"
 
-# Preserve an existing checkout's origin (including an already-working SSH URL).
-# New checkouts keep HTTPS so SSH authentication is not a bootstrap prerequisite.
-origin="$(git -C "$dotfiles" config --get remote.origin.url)"
 cd "$HOME"
-"$mise_bin" bootstrap --from "$origin" --from-dir "$dotfiles" \
+exec "$mise_bin" bootstrap \
+    --from https://github.com/ougarcia/dotfiles.git \
+    --from-dir "$HOME/dotfiles" \
     --config-dir home/dot-config/mise "$@"

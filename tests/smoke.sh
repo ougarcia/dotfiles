@@ -23,7 +23,10 @@ if [[ "${1:-}" != --isolated ]]; then
     chmod +x "$test_root/bin/sudo"
     ln -s "$mise_bin" "$test_root/home/.local/bin/mise"
     # Copy uncommitted changes too; never deploy links back into the real checkout.
-    cp -R "$repo/home" "$repo/scripts" "$repo/tests" "$repo/.gitignore" "$test_root/home/dotfiles/"
+    cp -R "$repo/home" "$repo/scripts" "$repo/tests" "$repo/bootstrap" "$repo/.gitignore" "$test_root/home/dotfiles/"
+    # Test the shared setup, not this host's private overrides or exclusions.
+    find "$test_root/home/dotfiles/home/dot-config/mise" \
+        \( -type f -o -type l \) -name '*.local.toml' -delete
     repo="$test_root/home/dotfiles"
     env -i HOME="$test_root/home" \
         PATH="$test_root/bin:$mise_dir:$brew_prefix/bin:$brew_prefix/sbin:/usr/bin:/bin:/usr/sbin:/sbin" \
@@ -42,7 +45,7 @@ git -C "$repo" init -q
 git -C "$repo" add .
 git -C "$repo" -c user.name=Smoke -c user.email=smoke@example.invalid commit -qm 'Smoke snapshot'
 git -C "$repo" remote add origin "$repo"
-bash "$repo/tests/config-migration.sh"
+bash "$repo/tests/bootstrap.sh"
 
 # An existing Stow-style file link is accepted without force. Only dotfiles are
 # applied: tests must never install host packages or change the real login shell.
@@ -129,8 +132,18 @@ for project in project nvmrc pnpm; do
     mise install
 done
 
+# OrbStack's executable path comes from mise; its completions belong to Zsh.
+mkdir -p "$HOME/.orbstack/bin" "$HOME/.orbstack/shell/completions/zsh"
+printf '#!/bin/sh\necho orbstack-cli\n' > "$HOME/.orbstack/bin/dotfiles-orbstack"
+chmod +x "$HOME/.orbstack/bin/dotfiles-orbstack"
+printf '#compdef dotfiles-orbstack\n' > "$HOME/.orbstack/shell/completions/zsh/_dotfiles_orbstack"
+test "$(mise exec -- dotfiles-orbstack)" = orbstack-cli
+
 # Exercise shell initialization and the single local-config hook.
-printf 'export DOTFILES_LOCAL_LOADED=1\n' > "$HOME/.zshrc.local"
+mkdir -p "$root/shadow-bin"
+printf '#!/bin/sh\necho shadow-node\n' > "$root/shadow-bin/node"
+chmod +x "$root/shadow-bin/node"
+printf 'export DOTFILES_LOCAL_LOADED=1\nexport PATH="%s:$PATH"\n' "$root/shadow-bin" > "$HOME/.zshrc.local"
 mkdir -p "$HOME/.local/bin"
 printf 'export DOTFILES_LEGACY_LOADED=1\n' > "$HOME/.local/bin/.zshrc"
 cd "$root/outside"
@@ -150,6 +163,8 @@ if ! XDG_CONFIG_HOME="$root/custom-config" zsh -ic '
     [[ "$(command -v cargo)" = "$HOME"/* ]]
     [[ "$(whence -p mise)" = "$HOME/.local/bin/mise" ]]
     (( $+functions[zinit] ))
+    [[ "$(dotfiles-orbstack)" = orbstack-cli ]]
+    [[ "${_comps[dotfiles-orbstack]:-}" = _dotfiles_orbstack ]]
     (( ! $+functions[_direnv_hook] ))
     [[ "$DOTFILES_LOCAL_LOADED" = 1 ]]
     [[ -z "${DOTFILES_LEGACY_LOADED:-}" ]]

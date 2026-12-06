@@ -1,93 +1,78 @@
 # Dotfiles
 
-For single-user Apple Silicon macOS and Ubuntu machines. Run as your normal
-user with sudo access, not as root:
+One-command setup for single-user Apple Silicon macOS and Ubuntu machines.
+Run as your normal user with sudo access, not as root. Requires curl:
 
 ```sh
 script="$(curl -fsSL https://raw.githubusercontent.com/ougarcia/dotfiles/HEAD/bootstrap)" && /bin/bash -c "$script"
 ```
 
-The entrypoint installs OS prerequisites, retains the Homebrew CLI, installs a
-standalone mise (initially pinned to 2026.12.4), and clones this repository into
-`~/dotfiles`. Mise then installs packages and toolchains, deploys dotfiles, and
-sets the login shell to the installed Zsh. Start a new login session afterward
-and run `mise doctor`.
+The script installs mise if needed, then hands off to `mise bootstrap --from`.
+Mise clones this repo into `~/dotfiles`, links its global configuration, and
+handles packages, toolchains, dotfiles, shell activation, and the login shell.
+There is no separate installation pipeline or automatic migration logic.
 
-macOS Command Line Tools, sudo, app sign-ins, and privacy permissions may require
-interaction. Bootstrap prints a checklist of the remaining manual steps.
+Sudo, app sign-ins, and macOS permissions may require interaction. After setup,
+start a new login session and run `mise doctor`.
+
+## Configuration
+
+`~/.config/mise` links to `~/dotfiles/home/dot-config/mise`. Its `config.toml`
+declares the setup:
+
+- `[tools]`: versioned runtimes and CLI tools, including Node, pnpm, and Pi.
+- `[bootstrap.packages]`: packages through mise's apt, brew, and brew-cask managers.
+- `[dotfile_groups.home]`: links files from `home/dot-*` into your home directory.
+- Native bootstrap settings: macOS Command Line Tools, shell activation, and Zsh.
+- The `bootstrap` task: Linux Rex installation and the remaining manual steps.
+
+Mise installs Homebrew formulae itself; bootstrap does not install the Homebrew
+CLI. An existing Homebrew installation can still manage those packages. Existing
+Homebrew-owned casks remain Homebrew-owned and need `brew upgrade --cask`.
+Fresh macOS cask installation still needs validation on a disposable Mac.
+
+Machine-local settings belong in `~/.config/mise/config.local.toml`,
+`~/.zshrc.local`, and Git's existing local includes. `*.local.toml` files are
+Git-ignored. The supported config location is `~/.config`.
 
 ## Apply and maintain
 
-Run setup commands from `~/dotfiles` so another project's mise configuration
-does not become part of your machine setup:
+Run from `~/dotfiles` so another project's mise configuration is not included:
 
 ```sh
 cd ~/dotfiles
-mise bootstrap --dry-run  # preview before applying
-mise bootstrap           # install missing packages/tools and apply config
-mise bootstrap status    # inspect the current state
-mise bootstrap --update  # fast-forward the checkout and apply its configuration
-mise bootstrap --upgrade # explicitly upgrade packages/tools within their pins
-mise self-update         # explicitly update the standalone mise executable
+mise bootstrap --dry-run  # preview
+mise bootstrap           # apply
+mise bootstrap status    # inspect
+mise bootstrap --update  # fast-forward this checkout and apply
+mise bootstrap --upgrade # upgrade packages/tools within their pins
+mise self-update         # update mise itself
 mise run test            # isolated smoke tests; no host packages or shell changes
 mise run ssh             # optional SSH key setup
 ```
 
-The global config directory `~/.config/mise` links to
-`~/dotfiles/home/dot-config/mise`. Package declarations and toolchain versions
-live in its `config.toml`. Use `mise bootstrap packages apply` for just packages,
-`mise dot apply` for dotfiles, or `mise install` for just toolchains. The `home`
-group preserves the `home/dot-*` layout and links files individually.
+For individual parts, use `mise bootstrap packages apply`, `mise dot apply`, or
+`mise install`. Pi is installed by mise; it does not need `pnpm setup` or a
+separate Homebrew Node installation.
 
-The supported config location is `~/.config`; shell startup and the entrypoint
-set `XDG_CONFIG_HOME` accordingly. Keep machine-specific values in
-`~/.config/mise/config.local.toml` (or `conf.d/*.local.toml`), `~/.zshrc.local`, and
-Git's existing local includes. `*.local.toml` files are ignored by Git. There is
-no dotfile history watcher or background synchronization.
+## Existing machines
 
-New SSH keys have no passphrase. Existing keys are preserved. New clones keep an
-HTTPS origin; register your public key before switching a remote to SSH.
+Mise stops on conflicting dotfiles or an unrelated config directory. Review the
+reported paths, back up files you want to replace, then rerun. Bootstrap does not
+force, prune, adopt, or back up existing files automatically.
 
-## Homebrew compatibility and recovery
+An existing Stow directory at `~/.config/mise` must be moved aside before mise can
+link this repo's configuration there. Preserve any local overrides yourself.
+For live extension checkouts or machine-specific Pi configuration, use a local
+dotfile-group exclusion; a local group replaces the entire group declaration.
 
-Mise's `brew:` and `brew-cask:` backends install packages themselves; they do not
-run `brew`. Homebrew remains available for troubleshooting, unsupported packages,
-and ad hoc installs. An existing Homebrew-installed cask stays Homebrew-owned:
-update those apps with `brew upgrade --cask`, not `mise bootstrap --upgrade`.
+Setup follows mise's native order: dotfiles and shell activation precede the tools
+phase. A failed run keeps its earlier changes. Keep your current terminal and
+working tool installations until bootstrap succeeds and a new shell can run Pi.
 
-Mise's cask backend is not a complete Homebrew replacement. If an app uses an
-unsupported installer step, install it with `brew install --cask <name>` and
-rerun mise bootstrap; mise recognizes that Homebrew owns it. Fresh macOS cask
-installation still needs validation on a disposable Mac.
-
-Bootstrap stops on conflicting dotfiles; it never passes blanket force or prune
-flags. Review `mise dot diff` and move conflicting files to a backup before
-applying. No packages are automatically removed. A failed bootstrap keeps its
-earlier changes: fix the reported problem and rerun it.
-
-## Migrating an existing Stow setup
-
-Pull this revision, then rerun `bash bootstrap` from `~/dotfiles`. Existing Stow
-file links can be reused without unstowing. If `~/.config/mise` is a real
-directory containing this repository's stowed `config.toml`, the entrypoint:
-
-1. Checks for unknown files and conflicting local overrides, stopping without
-   moving anything when either needs review.
-2. Moves the old directory into a timestamped backup under
-   `~/.local/state/dotfiles/backups/`.
-3. Copies regular `*.local.toml` overrides into the new, Git-ignored locations.
-4. Lets mise link the config directory and apply the rest of the setup.
-
-An unrelated mise config or a directory symlink pointing elsewhere is never
-silently replaced. Back it up and merge it manually first. To restore the old
-config arrangement, remove only the new `~/.config/mise` symlink and move the
-backed-up `mise` directory back there. This restores configuration links, not
-package versions or the login shell.
-
-An old Homebrew-installed mise is not automatically uninstalled. After checking
-`whence -p mise` in a fresh Zsh session points to `~/.local/bin/mise`, you can remove
-the old formula with `brew uninstall mise`. The old Stow package can likewise be
-removed manually once you no longer need it.
+Credentials and sessions are not in this repo. New SSH keys created by the optional
+SSH task have no passphrase; existing keys are preserved. Clones use HTTPS, so
+register your public key before switching a Git remote to SSH.
 
 ## Neovim
 
