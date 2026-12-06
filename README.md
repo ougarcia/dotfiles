@@ -1,19 +1,24 @@
-To bootstrap:
+# Dotfiles
+
+For Apple Silicon macOS and Ubuntu.
 
 ```sh
 script="$(curl -fsSL https://raw.githubusercontent.com/ougarcia/dotfiles/HEAD/bootstrap)" && /bin/bash -c "$script"
 ```
 
-Run `make` from `~/dotfiles` to reapply packages and symlinks. SSH setup is optional:
+Run `make` from `~/dotfiles` to apply packages, symlinks, and toolchains. Open a
+new Zsh session afterward.
 
 ```sh
-make ssh
+make ssh   # optional SSH key setup
+make test  # isolated smoke tests
 ```
 
-This preserves an existing Ed25519 key or creates one without a passphrase, adds
-it to the macOS SSH agent, and copies the public key to the clipboard. Bootstrap
-switches this repository's remote to SSH; add the public key to GitHub before
-using that remote if it is not already registered.
+New SSH keys have no passphrase. Bootstrap sets origin to SSH; register your
+public key with GitHub before using that remote.
+
+Toolchain versions live in `home/dot-config/mise/config.toml`; edit them and run
+`make tools` to apply.
 
 ## Neovim
 

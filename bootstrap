@@ -1,23 +1,37 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$HOME"
+case "$(uname -s)" in
+    Darwin)
+        brew_bin=/opt/homebrew/bin/brew
+        ;;
+    Linux)
+        # shellcheck source=/dev/null
+        . /etc/os-release
+        if [[ "${ID:-}" != ubuntu ]]; then
+            echo "Bootstrap supports macOS and Ubuntu." >&2
+            exit 1
+        fi
+        sudo apt-get update
+        sudo apt-get install -y build-essential procps curl file git ca-certificates
+        brew_bin=/home/linuxbrew/.linuxbrew/bin/brew
+        ;;
+    *)
+        echo "Bootstrap supports macOS and Ubuntu." >&2
+        exit 1
+        ;;
+esac
 
-# Installing homebrew will also install xcode cli tools
-installer="$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-/bin/bash -c "$installer"
+if [[ ! -x "$brew_bin" ]]; then
+    installer="$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    /bin/bash -c "$installer"
+fi
+eval "$("$brew_bin" shellenv)"
 
-# Add homebrew to path. Once we symlink our dotfiles this will live in our zshrc
-brew_env="$(/opt/homebrew/bin/brew shellenv)"
-eval "$brew_env"
-
-if [ ! -d "dotfiles/.git" ]; then
-    git clone https://github.com/ougarcia/dotfiles.git
+dotfiles="$HOME/dotfiles"
+if [[ ! -e "$dotfiles/.git" ]]; then
+    git clone https://github.com/ougarcia/dotfiles.git "$dotfiles"
 fi
 
-cd dotfiles
-
-make
-
-# Set origin to ssh
-git remote set-url origin git@github.com:ougarcia/dotfiles.git
+make -C "$dotfiles"
+git -C "$dotfiles" remote set-url origin git@github.com:ougarcia/dotfiles.git

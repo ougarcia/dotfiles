@@ -1,16 +1,24 @@
+export XDG_CONFIG_HOME="$HOME/.config"
+
 # p10k instant prompt (don't have to wait for shell to load to see prompt)
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-#Homebrew
-if [[ -f "/opt/homebrew/bin/brew" ]] then
-  eval "$(/opt/homebrew/bin/brew shellenv)"
+# Homebrew
+case "$OSTYPE" in
+  darwin*) eval "$(/opt/homebrew/bin/brew shellenv)" ;;
+  linux*) eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)" ;;
+esac
+
+# Toolchains must be available before initializing integrations that use them.
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
 fi
 
 # zinit
-if [[ -f "$HOMEBREW_PREFIX/opt/zinit/zinit.zsh" ]] then
-  source $HOMEBREW_PREFIX/opt/zinit/zinit.zsh
+if [[ -n "${HOMEBREW_PREFIX:-}" && -f "$HOMEBREW_PREFIX/opt/zinit/zinit.zsh" ]]; then
+  source "$HOMEBREW_PREFIX/opt/zinit/zinit.zsh"
 
   # plugins
   zinit ice depth=1; zinit light romkatv/powerlevel10k
@@ -62,21 +70,6 @@ zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
 
-# Node environment management
-if command -v fnm >/dev/null 2>&1; then
-  eval "$(fnm env --use-on-cd)"
-fi
-
-# direnv
-if command -v direnv >/dev/null 2>&1; then
-  eval "$(direnv hook zsh)"
-fi
-
-# zoxide
-if command -v zoxide >/dev/null 2>&1; then
-  eval "$(zoxide init --cmd c zsh)"
-fi
-
 # fzf
 if command -v fzf >/dev/null 2>&1; then
   eval "$(fzf --zsh)"
@@ -110,22 +103,7 @@ alias gcam='git commit --all --message'
 alias gcan!='git commit --all --amend --no-edit'
 
 # Not version-controlled configs and aliases
-[[ -f ~/.local/bin/.zshrc ]] && source ~/.local/bin/.zshrc
-
-# pnpm
-export PNPM_HOME='/Users/oz/Library/pnpm'
-case ":$PATH:" in
-  *":$PNPM_HOME/bin:"*) ;;
-  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
-esac
-# pnpm end
-
-export XDG_CONFIG_HOME="$HOME/.config"
-export PATH="/opt/homebrew/opt/postgresql@16/bin:$PATH"
-
-export PATH="$PATH:$HOME/go/bin"
-
-export PATH="$PATH:$HOME/.cargo/bin"
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
 
 if command -v wt >/dev/null 2>&1;
   then eval "$(command wt config shell init zsh)"
