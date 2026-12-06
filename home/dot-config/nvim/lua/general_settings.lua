@@ -1,6 +1,7 @@
 -- Set <space> as the leader key
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
+vim.g.have_nerd_font = false
 
 -- [[ Setting options ]]
 
@@ -53,6 +54,9 @@ vim.opt.cursorline = true
 -- Minimal number of screen lines to keep above and below the cursor.
 vim.opt.scrolloff = 10
 
+-- Offer to save when unsaved changes would block an operation.
+vim.opt.confirm = true
+
 -- Marker at column 81
 vim.opt.colorcolumn = '81'
 
@@ -62,19 +66,24 @@ vim.opt.colorcolumn = '81'
 vim.opt.hlsearch = true
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
--- Diagnostic keymaps
-vim.keymap.set('n', '[d', function()
-  vim.diagnostic.jump({ count = -1, float = true })
-end, { desc = 'Go to previous [D]iagnostic message' })
-vim.keymap.set('n', ']d', function()
-  vim.diagnostic.jump({ count = 1, float = true })
-end, { desc = 'Go to next [D]iagnostic message' })
-vim.keymap.set(
-  'n',
-  '<leader>e',
-  vim.diagnostic.open_float,
-  { desc = 'Show diagnostic [E]rror messages' }
-)
+-- Use Neovim's diagnostic mappings, with floats when jumping via [d / ]d.
+vim.diagnostic.config({
+  update_in_insert = false,
+  severity_sort = true,
+  float = { border = 'rounded', source = 'if_many' },
+  underline = { severity = { min = vim.diagnostic.severity.WARN } },
+  virtual_text = true,
+  virtual_lines = false,
+  jump = {
+    on_jump = function(_, bufnr)
+      vim.diagnostic.open_float({
+        bufnr = bufnr,
+        scope = 'cursor',
+        focus = false,
+      })
+    end,
+  },
+})
 vim.keymap.set(
   'n',
   '<leader>q',

@@ -1,50 +1,32 @@
--- Autoformat
-return {
-  'stevearc/conform.nvim',
-  event = { 'BufWritePre' },
-  cmd = { 'ConformInfo' },
-  keys = {
-    {
-      '<leader>f',
-      function()
-        require('conform').format({ async = true, lsp_format = 'fallback' })
-      end,
-      mode = { 'n', 'v' },
-      desc = '[F]ormat buffer',
-    },
+vim.pack.add({ 'https://github.com/stevearc/conform.nvim' })
+require('conform').setup({
+  notify_on_error = false,
+  -- Keep format-on-save enabled, including the existing C/C++ exception.
+  format_on_save = function(bufnr)
+    local disable_lsp = { c = true, cpp = true }
+    return {
+      timeout_ms = 500,
+      lsp_format = disable_lsp[vim.bo[bufnr].filetype] and 'never'
+        or 'fallback',
+    }
+  end,
+  default_format_opts = { lsp_format = 'fallback' },
+  formatters_by_ft = {
+    lua = { 'stylua' },
+    -- Conform prefers project-local Prettier, then Mason's fallback.
+    css = { 'prettier' },
+    html = { 'prettier' },
+    javascript = { 'prettier' },
+    javascriptreact = { 'prettier' },
+    json = { 'prettier' },
+    jsonc = { 'prettier' },
+    markdown = { 'prettier' },
+    typescript = { 'prettier' },
+    typescriptreact = { 'prettier' },
+    yaml = { 'prettier' },
+    python = { 'ruff_format' },
   },
-  opts = {
-    notify_on_error = true,
-    format_on_save = function(bufnr)
-      -- Disable "format_on_save lsp_fallback" for languages that don't
-      -- have a well standardized coding style. You can add additional
-      -- languages here or re-enable it for the disabled ones.
-      local disable_filetypes = { c = true, cpp = true }
-      local lsp_format_opt
-      if disable_filetypes[vim.bo[bufnr].filetype] then
-        lsp_format_opt = 'never'
-      else
-        lsp_format_opt = 'fallback'
-      end
-      return { timeout_ms = 500, lsp_format = lsp_format_opt }
-    end,
-
-    formatters_by_ft = {
-      lua = { 'stylua' },
-
-      -- Conform prefers project-local Prettier, then Mason's fallback.
-      css = { 'prettier' },
-      html = { 'prettier' },
-      javascript = { 'prettier' },
-      javascriptreact = { 'prettier' },
-      json = { 'prettier' },
-      jsonc = { 'prettier' },
-      markdown = { 'prettier' },
-      typescript = { 'prettier' },
-      typescriptreact = { 'prettier' },
-      yaml = { 'prettier' },
-
-      python = { 'ruff_format' },
-    },
-  },
-}
+})
+vim.keymap.set({ 'n', 'v' }, '<leader>f', function()
+  require('conform').format({ async = true })
+end, { desc = '[F]ormat buffer' })

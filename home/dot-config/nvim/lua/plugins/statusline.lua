@@ -1,13 +1,9 @@
-return {
-  'utilyre/barbecue.nvim',
-  name = 'barbecue',
-  version = '*',
-  dependencies = {
-    'SmiteshP/nvim-navic',
-    'nvim-tree/nvim-web-devicons',
+vim.pack.add({
+  'https://github.com/SmiteshP/nvim-navic',
+  {
+    src = 'https://github.com/utilyre/barbecue.nvim',
+    version = vim.version.range('*'),
   },
-  config = function()
-    require('barbecue').setup()
-    vim.opt.laststatus = 0
-  end,
-}
+})
+require('barbecue').setup()
+vim.opt.laststatus = 0
