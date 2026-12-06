@@ -1,5 +1,8 @@
 vim.pack.add({ 'https://github.com/j-hui/fidget.nvim' })
-require('fidget').setup({})
+require('fidget').setup({
+  progress = { poll_rate = false }, -- Notifications only; no background LSP progress.
+  notification = { override_vim_notify = true },
+})
 
 local highlight_group =
   vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = true })

@@ -7,7 +7,7 @@ vim.pack.add({
 local treesitter = require('nvim-treesitter')
 vim.treesitter.language.register('json', 'jsonc')
 
--- Preinstall parsers for our languages and Noice; other supported filetypes install on demand.
+-- Preinstall parsers for our languages; other supported filetypes install on demand.
 treesitter.install({
   'bash',
   'c',

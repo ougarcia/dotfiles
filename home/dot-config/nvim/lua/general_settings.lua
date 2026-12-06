@@ -1,7 +1,6 @@
 -- Set <space> as the leader key
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
-vim.g.have_nerd_font = false
 
 -- [[ Setting options ]]
 
@@ -12,8 +11,13 @@ vim.opt.relativenumber = false
 -- Enable mouse mode, can be useful for resizing splits for example!
 vim.opt.mouse = 'a'
 
--- Show the mode through Noice; the statusline is hidden.
-vim.opt.showmode = true
+-- Keep the bottom UI hidden when idle; : commands appear only while in use.
+-- Notifications and LSP progress use Fidget instead of the command area.
+vim.opt.laststatus = 0
+vim.opt.cmdheight = 0
+vim.opt.showmode = false
+vim.opt.showcmd = false
+vim.opt.ruler = false
 
 -- Sync clipboard between OS and Neovim.
 vim.schedule(function()

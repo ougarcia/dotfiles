@@ -6,4 +6,3 @@ vim.pack.add({
   },
 })
 require('barbecue').setup()
-vim.opt.laststatus = 0
