@@ -1,7 +1,7 @@
-.PHONY: brew bundle stow init
+.PHONY: bundle stow init ssh
 
 # Bootstrap commands
-init: bundle stow ssh
+init: bundle stow
 	@echo "✅ Environment setup complete"
 
 stow: | /opt/homebrew/bin/stow
@@ -11,12 +11,17 @@ bundle: | /opt/homebrew/bin/brew
 	brew bundle install
 
 ssh:
-	ssh-keygen -t ed25519 -f $(HOME)/.ssh/id_ed25519 -N ""
-	eval "$(ssh-agent -s)" && ssh-add ~/.ssh/id_ed25519
-	pbcopy < ~/.ssh/id_ed25519.pub
+	mkdir -p "$(HOME)/.ssh"
+	chmod 700 "$(HOME)/.ssh"
+	@if [ ! -e "$(HOME)/.ssh/id_ed25519" ]; then \
+		ssh-keygen -t ed25519 -f "$(HOME)/.ssh/id_ed25519" -N ""; \
+	fi
+	ssh-add "$(HOME)/.ssh/id_ed25519"
+	pbcopy < "$(HOME)/.ssh/id_ed25519.pub"
 
 # Binary files we need
 /opt/homebrew/bin/stow: bundle
 
 /opt/homebrew/bin/brew:
-	/bin/bash -c "$$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+	installer="$$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" && \
+		/bin/bash -c "$$installer"

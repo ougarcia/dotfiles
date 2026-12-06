@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-cd $HOME
+cd "$HOME"
 
 # Installing homebrew will also install xcode cli tools
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+installer="$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+/bin/bash -c "$installer"
 
 # Add homebrew to path. Once we symlink our dotfiles this will live in our zshrc
-eval "$(/opt/homebrew/bin/brew shellenv)"
+brew_env="$(/opt/homebrew/bin/brew shellenv)"
+eval "$brew_env"
 
 if [ ! -d "dotfiles/.git" ]; then
     git clone https://github.com/ougarcia/dotfiles.git

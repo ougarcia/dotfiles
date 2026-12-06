@@ -2,10 +2,12 @@
 brew "awscli"
 brew "bat"
 brew "coreutils"
+brew "difftastic"
 brew "direnv"
 brew "fd"
 brew "fzf"
 brew "gh"
+brew "jujutsu"
 brew "neovim"
 brew "ripgrep"
 brew "stow"
@@ -41,4 +43,5 @@ brew "fnm" # environment manager
 brew "pnpm" # package manager
 
 # python
+brew "ruff"
 brew "uv"

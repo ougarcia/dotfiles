@@ -84,8 +84,8 @@ fi
 
 
 # Orbstack
-if [[ -f "~/.orbstack/shell/init.zsh" ]] then
-  source ~/.orbstack/shell/init.zsh 2>/dev/null || :
+if [[ -f "$HOME/.orbstack/shell/init.zsh" ]]; then
+  source "$HOME/.orbstack/shell/init.zsh"
 fi
 
 # aws cli completions
