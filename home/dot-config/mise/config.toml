@@ -50,14 +50,10 @@ command_line_tools = true
 "brew:zsh" = "latest"
 
 "brew-cask:1password" = { os = "macos" }
-"brew-cask:flux" = { os = "macos" }
-"brew-cask:ghostty" = { os = "macos" }
 "brew-cask:karabiner-elements" = { os = "macos" }
-"brew-cask:monodraw" = { os = "macos" }
-"brew-cask:obsidian" = { os = "macos" }
 "brew-cask:orbstack" = { os = "macos" }
 "brew-cask:rex-app" = { os = "macos" }
-"brew-cask:slack" = { os = "macos" }
+"brew-cask:zen" = { os = "macos" }
 "brew-cask:font-jetbrains-mono" = { os = "macos" }
 "brew-cask:font-symbols-only-nerd-font" = { os = "macos" }
 
