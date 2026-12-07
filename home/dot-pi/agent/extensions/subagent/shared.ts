@@ -174,9 +174,14 @@ function missingBlock(error: unknown): boolean {
 }
 
 export function requireRexContext(): { sessionId: string; blockId: string } {
-	const sessionId = process.env.REX_SESSION;
 	const blockId = process.env.REX_BLOCK;
-	if (!sessionId || !blockId) throw new Error("Run subagent inside a Rex terminal (REX_SESSION and REX_BLOCK are required)");
+	if (!blockId) throw new Error("Run subagent inside a Rex terminal (REX_BLOCK is required)");
+	// Blocks keep their IDs when moved between sessions; an inherited REX_SESSION can be stale.
+	const parent = JSON.parse(rex(["block", "inspect", blockId, "--json"]));
+	const sessionId = parent?.session_id;
+	if (typeof sessionId !== "string" || !sessionId.startsWith("session:")) {
+		throw new Error("Rex did not return the parent pane's session ID");
+	}
 	return { sessionId, blockId };
 }
 

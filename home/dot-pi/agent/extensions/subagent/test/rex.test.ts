@@ -49,7 +49,7 @@ beforeEach(() => {
   delete process.env.PI_SUBAGENT_RUN_DIR;
   dir = mkdtempSync(join(tmpdir(), "pi-subagent-test-"));
   process.env.REX_BIN_DIR = dir;
-  process.env.REX_SESSION = "session:parent";
+  delete process.env.REX_SESSION;
   process.env.REX_BLOCK = "block:parent";
   process.env.PI_CODING_AGENT_DIR = join(dir, "agent");
   process.env.PI_SESSION_ID = "parent-pi";
@@ -81,9 +81,10 @@ afterEach(async () => {
 test("launch creates a minimized floating block in the parent's tab without splitting or taking focus", () => {
   launchRun(metadata, ["a task"]);
   const state = readState();
-  assert.deepEqual(state.calls[0].slice(0, 5), ["api", "call", "-s", "session:parent", "session.describe_block"]);
-  assert.equal(JSON.parse(state.calls[0][5]).block_id, "block:parent");
-  const input = JSON.parse(state.calls[1][5]);
+  assert.deepEqual(state.calls[0], ["block", "inspect", "block:parent", "--json"]);
+  assert.deepEqual(state.calls[1].slice(0, 5), ["api", "call", "-s", "session:parent", "session.describe_block"]);
+  assert.equal(JSON.parse(state.calls[1][5]).block_id, "block:parent");
+  const input = JSON.parse(state.calls[2][5]);
   assert.equal(input.window_id, "window:parent");
   assert.equal(input.focus, false);
   assert.equal(input.layout.block.options.shell, "none");
@@ -96,7 +97,7 @@ test("launch preserves exact arguments, PATH, agent directory, and the child's c
   const prompt = "quotes ' \" ; $(touch NEVER)\nnext line";
   metadata.launchArgs = ["--no-extensions", "--extension", "/a path/index.ts"];
   launchRun(metadata, [prompt]);
-  const args = JSON.parse(readState().calls[1][5]).layout.block.options.command;
+  const args = JSON.parse(readState().calls[2][5]).layout.block.options.command;
   assert.equal(args.at(-1), prompt);
   assert(args.includes(`PATH=${process.env.PATH}`));
   assert(args.includes(`PI_CODING_AGENT_DIR=${process.env.PI_CODING_AGENT_DIR}`));
@@ -106,9 +107,36 @@ test("launch preserves exact arguments, PATH, agent directory, and the child's c
   assert.equal(readMetadata(metadata.runDir)?.hasStarted, true);
 });
 
-test("spawn requires a Rex context", () => {
+test("spawn requires a Rex block even when REX_SESSION is set", () => {
+  process.env.REX_SESSION = "session:parent";
   delete process.env.REX_BLOCK;
   assert.throws(requireRexContext, /inside a Rex terminal/);
+  assert.equal(readState().calls.length, 0);
+});
+
+test("parent session is resolved from REX_BLOCK without REX_SESSION", () => {
+  assert.deepEqual(requireRexContext(), { sessionId: "session:parent", blockId: "block:parent" });
+});
+
+test("a stale REX_SESSION never overrides the block's actual session", () => {
+  process.env.REX_SESSION = "session:stale";
+  launchRun(metadata);
+  assert.equal(metadata.rexSessionId, "session:parent");
+  assert(!readState().calls.some((args: string[]) => args.includes("session:stale")));
+});
+
+test("a missing parent block is rejected before creating a child", () => {
+  process.env.REX_BLOCK = "block:missing";
+  assert.throws(() => launchRun(metadata), /not found/);
+  assert.deepEqual(readState().blocks, {});
+});
+
+test("invalid session resolution is rejected before creating a child", () => {
+  for (const inspectResponse of [{}, { session_id: null }, { session_id: "" }, { session_id: "block:parent" }]) {
+    saveState({ ...readState(), inspectResponse });
+    assert.throws(() => launchRun(metadata), /parent pane's session ID/);
+    assert.deepEqual(readState().blocks, {});
+  }
 });
 
 test("liveness checks the process, not the continued existence of its pane", () => {
@@ -176,7 +204,7 @@ test("CLI spawn/send/follow-up/wait/rename/stop retain the existing protocol", (
   const handle = spawned.stdout.match(/\(([a-f0-9]+)\)/)![1];
   const runDir = join(process.env.PI_CODING_AGENT_DIR!, "subagents", handle);
   const run = readMetadata(runDir)!;
-  assert.equal(run.rexSessionId, process.env.REX_SESSION);
+  assert.equal(run.rexSessionId, "session:parent");
   assert.equal(run.model, "test-model");
   assert.equal(cli("send", handle, "steer me").status, 0);
   assert.equal(cli("send", handle, "--follow-up", "next task").status, 0);
@@ -235,7 +263,7 @@ test("parent quit suspends children; resume minimizes them in the current parent
   assert.equal(runIsAlive(metadata), false);
   assert.equal(readMetadata(metadata.runDir)?.suspended, true);
   assert.equal(existsSync(metadata.sessionFile), true);
-  process.env.REX_SESSION = "session:resumed-parent";
+  process.env.REX_SESSION = "session:stale";
   process.env.REX_BLOCK = "block:resumed-parent";
   await handlers.session_start({}, context());
   const resumed = readMetadata(metadata.runDir)!;

@@ -8,18 +8,19 @@ This is a Rex port of [badlogic/pi-subagent](https://github.com/badlogic/pi-suba
 
 - Pi
 - Node.js 22.19 or newer
-- Rex, running the parent Pi inside a Rex terminal (`REX_SESSION` and `REX_BLOCK`)
+- Rex, running the parent Pi inside a Rex terminal (`REX_BLOCK`)
 - The `rex` CLI, either on `PATH` or in `REX_BIN_DIR`
 
 ## Install
 
-Keep this checkout at `~/code/pi-subagent` and expose it to Pi (the extension destination must not already exist):
+The source of truth is `~/dotfiles/home/dot-pi/agent/extensions/subagent`. Apply the dotfiles from the repo root:
 
 ```sh
-mkdir -p ~/.pi/agent/extensions ~/.pi/agent/bin
-ln -s ~/code/pi-subagent ~/.pi/agent/extensions/subagent
-ln -s ../extensions/subagent/subagent.ts ~/.pi/agent/bin/subagent
+cd ~/dotfiles
+mise dot apply
 ```
+
+Mise symlinks the extension files into `~/.pi/agent/extensions/subagent/` and the CLI wrapper into `~/.local/bin/subagent`. No separate extension checkout or npm install is needed. If an older installation points to `~/code/pi-subagent`, remove that extension symlink before applying; keep any separate checkout until its changes are preserved.
 
 Run `/reload` in an existing Pi session. The extension contributes its bundled skill automatically.
 
@@ -96,6 +97,8 @@ Optional spawn flags:
 - `--no-context-files`: ignore repository instruction files
 
 Nested subagents are disabled. Child sessions do not receive the subagent skill. Children survive `/reload`. When their spawning Pi session quits or is replaced, running children are suspended: their panes close, but transcript and metadata are kept. Resuming that parent session inside Rex relaunches them minimized in its current tab, idle with their full history. `subagent stop` closes only the child's pane and archives its run; only `stop --purge` deletes its history.
+
+The parent session is resolved from `REX_BLOCK` through the Rex CLI on each launch, including resume. `REX_SESSION` is not required or trusted because it can be absent or stale after moving a pane.
 
 Children receive the parent's PATH and `PI_CODING_AGENT_DIR`; other environment comes from Rex's server. Each block directly runs Pi, without typing a command into a shell. Rex creates the floating layer and minimizes it in two API calls, so it may appear briefly; the tiled layout never changes. Exited panes are kept open for inspection; liveness checks the process, not pane existence.
 

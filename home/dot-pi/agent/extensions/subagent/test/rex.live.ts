@@ -6,7 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import extension from "../index.ts";
-import { focusRun, readMetadata, runIsAlive, type RunMetadata } from "../shared.ts";
+import { focusRun, readMetadata, requireRexContext, runIsAlive, type RunMetadata } from "../shared.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const oldEnv = { ...process.env };
@@ -72,7 +72,7 @@ before(() => {
   const created = JSON.parse(rex("new", "pi-subagent-live-test", "--window", "Parent", "--json", "--shell=none", "--", "/bin/sleep", "600"));
   session = created.session_id;
   parentBlock = created.initial_windows[0].block_ids[0];
-  process.env.REX_SESSION = session;
+  delete process.env.REX_SESSION;
   process.env.REX_BLOCK = parentBlock;
   process.chdir(dir);
 });
@@ -88,8 +88,10 @@ test("real Rex: minimized same-tab launch, unchanged layout, restore, results an
   const worker = await spawnWorker("hello 'quotes'\nsecond line");
   assert.equal(worker.rexSessionId, session);
   const env = JSON.parse(readFileSync(join(worker.runDir, "environment.json"), "utf8"));
-  assert.equal(env.rexSession, session);
   assert.equal(env.rexBlock, worker.rexBlockId);
+  // Rex supplies the block identity; it need not export REX_SESSION to children.
+  const childLocation = JSON.parse(rex("block", "inspect", env.rexBlock, "--json"));
+  assert.equal(childLocation.session_id, session);
   assert.equal(realpathSync(env.cwd), realpathSync(dir));
   assert.equal(env.agentDir, process.env.PI_CODING_AGENT_DIR);
   assert(env.argv.includes("hello 'quotes'\nsecond line") || env.argv.includes("Task:\nhello 'quotes'\nsecond line"));
@@ -110,6 +112,15 @@ test("real Rex: minimized same-tab launch, unchanged layout, restore, results an
   await cli("stop", worker.handle);
   assert.equal(runIsAlive(worker), false);
   rex("block", "call", "-s", session, "-b", parentBlock, "process");
+});
+
+test("real Rex: a stale REX_SESSION does not override the parent block's session", () => {
+  process.env.REX_SESSION = "session:stale";
+  try {
+    assert.deepEqual(requireRexContext(), { sessionId: session, blockId: parentBlock });
+  } finally {
+    delete process.env.REX_SESSION;
+  }
 });
 
 test("real Rex: uses the parent's tab even when another tab is active", async () => {

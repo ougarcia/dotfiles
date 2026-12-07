@@ -36,6 +36,12 @@ if (args[0] === 'api' && args[1] === 'call') {
     save();
     console.log(JSON.stringify({ revision: state.calls.length }));
   } else fail(`Unexpected API method: ${method}`);
+} else if (args[0] === 'block' && args[1] === 'inspect') {
+  const blockId = args[2];
+  const sessionId = { 'block:parent': 'session:parent', 'block:resumed-parent': 'session:resumed-parent' }[blockId];
+  if (!sessionId) fail(`block target ${blockId} not found`);
+  save();
+  console.log(JSON.stringify(state.inspectResponse ?? { session_id: sessionId }));
 } else if (args[0] === 'block' && args[1] === 'call') {
   const block = state.blocks[option('-b')];
   if (!block) fail(`block target ${option('-b')} not found`);
