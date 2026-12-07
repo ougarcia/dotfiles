@@ -9,5 +9,9 @@
   ],
   "enabledModels": [
     "openai/gpt-6.1-sol"
-  ]
+  ],
+  "lastChangelogVersion": "1.8.0",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-web-access@0.48.0\",\"scope\":\"user\"}": "0.48.0"
+  }
 }
