@@ -46,6 +46,7 @@ git -C "$repo" add .
 git -C "$repo" -c user.name=Smoke -c user.email=smoke@example.invalid commit -qm 'Smoke snapshot'
 git -C "$repo" remote add origin "$repo"
 bash "$repo/tests/bootstrap.sh"
+bash "$repo/tests/docker.sh"
 
 # An existing Stow-style file link is accepted without force. Only dotfiles are
 # applied: tests must never install host packages or change the real login shell.

@@ -23,6 +23,12 @@ relative_symlinks = true
 [bootstrap.macos]
 command_line_tools = true
 
+[bootstrap.apt.sources.docker]
+uris = "https://download.docker.com/linux/ubuntu"
+components = "stable"
+key = "https://download.docker.com/linux/ubuntu/gpg"
+fingerprint = "9DC8 5822 9FC7 DD38 854A E2D8 8D81 803C 0EBF CD88"
+
 [bootstrap.packages]
 "apt:build-essential" = "latest"
 "apt:procps" = "latest"
@@ -30,6 +36,11 @@ command_line_tools = true
 "apt:file" = "latest"
 "apt:git" = "latest"
 "apt:ca-certificates" = "latest"
+"apt:docker-ce" = "latest"
+"apt:docker-ce-cli" = "latest"
+"apt:containerd.io" = "latest"
+"apt:docker-buildx-plugin" = "latest"
+"apt:docker-compose-plugin" = "latest"
 
 "brew:awscli" = "latest"
 "brew:bat" = "latest"
@@ -56,6 +67,11 @@ command_line_tools = true
 "brew-cask:zen" = { os = "macos" }
 "brew-cask:font-jetbrains-mono" = { os = "macos" }
 "brew-cask:font-symbols-only-nerd-font" = { os = "macos" }
+
+[bootstrap.services.docker]
+scope = "system"
+state = "running"
+enabled = true
 
 [dotfile_groups.home]
 root = "home"

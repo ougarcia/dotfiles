@@ -10,8 +10,17 @@ echo '  - Sign in to Pi providers (/login) and MCP services (/mcp).'
 echo '  - Install Browse and enable Figma desktop MCP if you use those integrations.'
 echo '  - Optional: mise run ssh creates an unencrypted key or reuses your existing key.'
 echo '    Register its public key before switching a Git remote to SSH.'
-if [[ "$(uname -s)" = Darwin ]]; then
-    echo '  - Sign in to 1Password and other apps.'
-    echo '  - Grant Karabiner and other apps their requested macOS permissions.'
-    echo '  - Existing Homebrew-owned casks still need brew upgrade --cask.'
-fi
+case "$(uname -s)" in
+    Darwin)
+        echo '  - Open OrbStack once to finish Docker setup.'
+        echo '  - Sign in to 1Password and other apps.'
+        echo '  - Grant Karabiner and other apps their requested macOS permissions.'
+        echo '  - Existing Homebrew-owned casks still need brew upgrade --cask.'
+        ;;
+    Linux)
+        echo '  - Optional: enable sudo-free Docker (grants root-equivalent access):'
+        echo '      sudo usermod -aG docker "$(id -un)"'
+        echo '    Log out completely and sign back in before using Docker without sudo.'
+        ;;
+esac
+echo '  - Verify Docker: docker info; docker compose version; docker buildx version.'

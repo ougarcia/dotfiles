@@ -9,7 +9,7 @@ script="$(curl -fsSL https://raw.githubusercontent.com/ougarcia/dotfiles/HEAD/bo
 
 The script installs mise if needed, then hands off to `mise bootstrap --from`.
 Mise clones this repo into `~/dotfiles`, links its global configuration, and
-handles packages, toolchains, dotfiles, shell activation, and the login shell.
+handles packages, services, toolchains, dotfiles, shell activation, and the login shell.
 There is no separate installation pipeline or automatic migration logic.
 
 Sudo, app sign-ins, and macOS permissions may require interaction. After setup,
@@ -22,6 +22,8 @@ declares the setup:
 
 - `[tools]`: versioned runtimes and CLI tools, including Node, pnpm, and Pi.
 - `[bootstrap.packages]`: packages through mise's apt, brew, and brew-cask managers.
+- `[bootstrap.apt.sources]`: Docker's official Ubuntu apt repository and signing key.
+- `[bootstrap.services.docker]`: Docker's system service on Linux.
 - `[dotfile_groups.home]`: links files from `home/dot-*` into your home directory.
 - Native bootstrap settings: macOS Command Line Tools, shell activation, and Zsh.
 - The `bootstrap` task: Linux Rex installation and the remaining manual steps.
@@ -54,6 +56,41 @@ mise run ssh             # optional SSH key setup
 For individual parts, use `mise bootstrap packages apply`, `mise dot apply`, or
 `mise install`. Pi is installed by mise; it does not need `pnpm setup` or a
 separate Homebrew Node installation.
+
+## Docker
+
+On Ubuntu, bootstrap installs Docker Engine, the CLI, containerd, Buildx, and
+Compose from [Docker's official apt repository](https://docs.docker.com/engine/install/ubuntu/).
+Mise manages the repository and signing key, then enables and starts Docker's
+system service. On macOS, bootstrap installs OrbStack instead; open it once to
+finish Docker setup. The apt and system-service declarations are skipped on macOS
+by the full `mise bootstrap` command.
+
+Ubuntu's `docker.io`, `docker-compose`, `docker-compose-v2`, `docker-buildx`,
+`docker-doc`, `podman-docker`, `containerd`, and `runc` packages conflict with the
+upstream packages. If any are installed, review and remove the conflicts before
+applying bootstrap. Bootstrap does not migrate an existing Docker installation.
+
+On Ubuntu, Docker initially requires `sudo`. To opt into sudo-free access:
+
+```sh
+sudo usermod -aG docker "$(id -un)"
+```
+
+Membership in the `docker` group grants root-equivalent access. Bootstrap does not
+change it automatically. Log out completely and sign back in afterward; opening
+another terminal in the same session is not sufficient.
+
+After the new login, or after starting OrbStack on macOS, verify:
+
+```sh
+docker info
+docker compose version
+docker buildx version
+```
+
+Application repositories own their Compose stacks and database migrations.
+Dotfiles do not install PostgreSQL or Redis, or start application containers.
 
 ## Existing machines
 
