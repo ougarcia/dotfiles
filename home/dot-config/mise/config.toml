@@ -5,8 +5,11 @@ uv = "0.11.14"
 ruff = "0.17.6"
 go = "1.25.5"
 rust = "1.94.0"
-"npm:@earendil-works/pi-coding-agent" = "latest"
+pi = "latest"
 "aqua:idursun/jjui" = "0.10.14"
+
+[tool_alias]
+pi = "npm:@earendil-works/pi-coding-agent"
 
 [env]
 PNPM_HOME = { default = "{{ os(macos=env.HOME ~ '/Library/pnpm', linux=xdg_data_home ~ '/pnpm') }}" }

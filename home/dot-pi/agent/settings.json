@@ -1,16 +1,17 @@
 {
   "theme": "dark",
   "defaultProvider": "openai",
-  "defaultModel": "gpt-6.1-sol",
+  "defaultModel": "gpt-6.3-astra",
   "defaultThinkingLevel": "high",
   "packages": [
     "npm:@plannotator/pi-extension@0.28.23",
     "npm:pi-web-access@0.48.0"
   ],
   "enabledModels": [
-    "openai/gpt-6.1-sol"
+    "openai/gpt-6.1-sol",
+    "openai/gpt-6.3-astra"
   ],
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.10.0",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access@0.48.0\",\"scope\":\"user\"}": "0.48.0"
   }
